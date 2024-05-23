@@ -8,6 +8,7 @@ import cors from 'cors';
 import sqlite3 from 'sqlite3';
 import { PluginConfig, PluginManager } from './pluginManager.js';
 import path from 'path';
+import { UAParser } from 'ua-parser-js';
 
 export class App {
   /**
@@ -50,7 +51,10 @@ export class App {
 
     // only serve html for browsers
     router.use((req, res, next) => {
-      if (!req.accepts().includes('text/html')) {
+      const parser = new UAParser(req.headers['user-agent']);
+      const browser = parser.getBrowser();
+
+      if (!browser.name || !req.accepts().includes('text/html')) {
         return express.static(config.serveDirectory)(req, res, next);
       }
 
