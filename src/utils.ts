@@ -5,15 +5,29 @@ import { promises as fs, Stats } from 'fs';
 import { Buffer } from 'buffer';
 
 /**
- * Resolves request path into path on disk.
+ * Resolves request path into a path on disk inside the served directory.
+ * Returns null when the path is malformed or leaves that directory.
+ * Decode first: `..%2f` is not a dot-segment until it is decoded.
  * @param req
  * @param config
  */
-export function getSystemPath(req: Request, config: Config) {
-  const relReqPath = decodeURIComponent(req.path).substring(
-    config.baseUrl.length
-  );
-  return path.join(config.serveDirectory, relReqPath);
+export function getSystemPath(req: Request, config: Config): string | null {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(req.path);
+  } catch {
+    return null;
+  }
+
+  const relReqPath = decoded
+    .substring(config.baseUrl.length)
+    .replace(/^[/\\]+/, '');
+  if (relReqPath.includes('\0')) return null;
+
+  const root = path.resolve(config.serveDirectory);
+  const resolved = path.resolve(root, relReqPath);
+  if (resolved !== root && !resolved.startsWith(root + path.sep)) return null;
+  return resolved;
 }
 
 /**
@@ -36,6 +50,7 @@ export async function readFile(
   config: Config
 ): Promise<Buffer | null> {
   const systemPath = getSystemPath(req, config);
+  if (!systemPath) return null;
   return await readFileFromPath(systemPath);
 }
 

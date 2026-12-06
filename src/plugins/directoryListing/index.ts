@@ -74,6 +74,7 @@ const directoryListing: MiddlewarePlugin<
   if (req.method !== 'GET') return next();
 
   const systemPath = getSystemPath(req, config);
+  if (!systemPath) return res.sendStatus(400);
 
   const isDir = await stat(systemPath).then((stat) => stat?.isDirectory());
 
