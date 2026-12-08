@@ -13,8 +13,14 @@ const mediaFile: MiddlewarePlugin<'mediaFile'> = async ({
   if (req.query.raw !== undefined) return next();
 
   const systemPath = getSystemPath(req, config);
-  if (!systemPath) return res.sendStatus(400);
-  if (req.query.download !== undefined) return res.download(systemPath);
+  if (!systemPath) {
+    res.sendStatus(400);
+    return;
+  }
+  if (req.query.download !== undefined) {
+    res.download(systemPath);
+    return;
+  }
 
   const mimeType = mime.lookup(systemPath);
   if (!mimeType) return next();

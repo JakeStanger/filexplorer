@@ -3,7 +3,7 @@ import morgan from 'morgan';
 
 const loggerFormat = format.printf(({ level, message, label, timestamp }) => {
   // quick and dirty pretty format from ISO
-  timestamp = timestamp?.split('.')[0].replace('T', ' ');
+  timestamp = (timestamp as string)?.split('.')[0].replace('T', ' ');
   return `${timestamp} [${label}] ${level}: ${message}`;
 });
 
